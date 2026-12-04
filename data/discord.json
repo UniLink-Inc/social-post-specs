@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "network": "discord",
+  "name": "Discord",
+  "defaultSurface": "message",
+  "surfaces": {
+    "message": {
+      "text": {
+        "max": 2000,
+        "unit": "chars"
+      },
+      "fields": {
+        "altText": {
+          "max": 1024,
+          "unit": "chars"
+        }
+      },
+      "media": {
+        "required": false,
+        "maxItems": 10,
+        "mixed": true,
+        "types": [
+          "image",
+          "video"
+        ]
+      },
+      "image": {
+        "maxBytes": 20971520
+      },
+      "video": {
+        "maxBytes": 20971520
+      },
+      "notes": "Up to 10 rich embeds per message, 6000 characters across all of them (title 256, description 4096). The per-file limit is the default; boosted servers and Nitro raise it."
+    }
+  },
+  "sources": {
+    "surfaces.message.text": {
+      "url": "https://docs.discord.com/developers/resources/message",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"Message contents (up to 2000 characters)\". The unit is not defined; code points assumed."
+    },
+    "surfaces.message.fields.altText": {
+      "url": "https://docs.discord.com/developers/resources/message",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "Attachment description (alt text) \"max 1024 characters\"."
+    },
+    "surfaces.message.media": {
+      "url": "https://docs.discord.com/developers/resources/message",
+      "lastVerified": "2026-12-05",
+      "confidence": "low",
+      "note": "The docs give no maximum number of attachments per message; 10 is the commonly observed cap."
+    },
+    "surfaces.message.image": {
+      "url": "https://docs.discord.com/developers/reference#uploading-files",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"The file upload size limit applies to each file in a request. The default limit is 20 MiB for all users\"."
+    },
+    "surfaces.message.video": {
+      "url": "https://docs.discord.com/developers/reference#uploading-files",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    }
+  }
+}

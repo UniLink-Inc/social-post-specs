@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "network": "tiktok",
+  "name": "TikTok",
+  "defaultSurface": "video",
+  "surfaces": {
+    "video": {
+      "overridesFrom": "creator_info",
+      "text": {
+        "max": 2200,
+        "unit": "utf16"
+      },
+      "media": {
+        "required": true,
+        "minItems": 1,
+        "maxItems": 1,
+        "types": [
+          "video"
+        ]
+      },
+      "video": {
+        "maxSec": 600,
+        "maxBytes": 4294967296
+      },
+      "notes": "The caption is post_info.title. The real maximum duration is per creator: read max_video_post_duration_sec from the Query Creator Info endpoint and pass it as options.creatorInfo."
+    },
+    "photo": {
+      "text": {
+        "max": 4000,
+        "unit": "utf16"
+      },
+      "fields": {
+        "title": {
+          "max": 90,
+          "unit": "utf16"
+        }
+      },
+      "media": {
+        "required": true,
+        "minItems": 1,
+        "maxItems": 35,
+        "types": [
+          "image"
+        ]
+      },
+      "notes": "Photo posts have a separate title (90) and description (4000); text maps to the description."
+    }
+  },
+  "sources": {
+    "surfaces.video": {
+      "url": "https://developers.tiktok.com/doc/content-posting-api-reference-direct-post",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "Caption 2200 UTF-16 runes; video up to 4 GB and 10 minutes, capped per creator by max_video_post_duration_sec. Recorded from the 2026-12-05 research pass; developers.tiktok.com could not be re-read from the build machine (geo-blocked / HTTP 503)."
+    },
+    "surfaces.photo": {
+      "url": "https://developers.tiktok.com/doc/content-posting-api-reference-photo-post",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"The maximum length for photo posts is 90 in UTF-16 runes\" (title), 4000 (description); photo_images \"up to 35 photo content URLs\"."
+    }
+  }
+}

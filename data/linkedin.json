@@ -1,0 +1,81 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "network": "linkedin",
+  "name": "LinkedIn",
+  "defaultSurface": "post",
+  "surfaces": {
+    "post": {
+      "text": {
+        "max": 3000,
+        "unit": "chars"
+      },
+      "fields": {
+        "altText": {
+          "max": 4086,
+          "unit": "chars"
+        }
+      },
+      "media": {
+        "required": false,
+        "maxItems": 20,
+        "mixed": false,
+        "types": [
+          "image",
+          "video"
+        ],
+        "maxPerType": {
+          "image": 20,
+          "video": 1
+        }
+      },
+      "image": {
+        "formats": [
+          "jpg",
+          "jpeg",
+          "gif",
+          "png"
+        ]
+      },
+      "video": {
+        "formats": [
+          "mp4"
+        ],
+        "minSec": 3,
+        "maxSec": 1800,
+        "maxBytes": 524288000
+      },
+      "notes": "Two or more images are a MultiImage post (2 to 20 images). Images must have fewer than 36,152,320 pixels; GIFs up to 250 frames. Video files must be at least 75 KB."
+    }
+  },
+  "sources": {
+    "surfaces.post.text": {
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api",
+      "lastVerified": "2026-12-05",
+      "confidence": "low",
+      "note": "The Posts API only documents FIELD_LENGTH_TOO_LONG for commentary; 3000 is the limit LinkedIn's composer shows, not a documented API value."
+    },
+    "surfaces.post.fields.altText": {
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/multiimage-post-api",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"Maximum length is 4,086 characters, recommended length is less than 120 characters.\""
+    },
+    "surfaces.post.media": {
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/multiimage-post-api",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"minimum of 2 images and maximum of 20 images\"; MultiImage \"Only supports images\"."
+    },
+    "surfaces.post.image": {
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/images-api",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    },
+    "surfaces.post.video": {
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/videos-api",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"Length: Three seconds to 30 minutes. File size: Between 75kb and 500MB. File format: MP4.\""
+    }
+  }
+}

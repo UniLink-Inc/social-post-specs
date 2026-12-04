@@ -1,0 +1,68 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "network": "telegram",
+  "name": "Telegram (Bot API)",
+  "defaultSurface": "message",
+  "surfaces": {
+    "message": {
+      "text": {
+        "max": 4096,
+        "unit": "utf16",
+        "maxWithMedia": 1024
+      },
+      "media": {
+        "required": false,
+        "maxItems": 10,
+        "mixed": true,
+        "types": [
+          "image",
+          "video"
+        ]
+      },
+      "image": {
+        "maxBytes": 10485760
+      },
+      "video": {
+        "maxBytes": 52428800
+      },
+      "notes": "Limits apply after entity parsing (HTML/Markdown markup does not count). With media the text becomes a caption (1024). Two or more files are sent with sendMediaGroup (2 to 10). Upload limits are for the cloud Bot API; a local Bot API server accepts up to 2000 MB."
+    }
+  },
+  "sources": {
+    "surfaces.message.text.max": {
+      "url": "https://core.telegram.org/bots/api#sendmessage",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"Text of the message to be sent, 1-4096 characters after entities parsing\"."
+    },
+    "surfaces.message.text.maxWithMedia": {
+      "url": "https://core.telegram.org/bots/api#sendphoto",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"Photo caption ..., 0-1024 characters after entities parsing\"."
+    },
+    "surfaces.message.text.unit": {
+      "url": "https://core.telegram.org/bots/api#messageentity",
+      "lastVerified": "2026-12-05",
+      "confidence": "medium",
+      "note": "The limit says \"characters\"; the Bot API measures all text offsets and lengths in UTF-16 code units, so UTF-16 is used here."
+    },
+    "surfaces.message.media": {
+      "url": "https://core.telegram.org/bots/api#sendmediagroup",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"must include 2-10 items\"."
+    },
+    "surfaces.message.image": {
+      "url": "https://core.telegram.org/bots/api#sending-files",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"10 MB max size for photos, 50 MB for other files.\""
+    },
+    "surfaces.message.video": {
+      "url": "https://core.telegram.org/bots/api#sending-files",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    }
+  }
+}

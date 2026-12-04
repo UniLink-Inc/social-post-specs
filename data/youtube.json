@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "network": "youtube",
+  "name": "YouTube",
+  "defaultSurface": "video",
+  "surfaces": {
+    "video": {
+      "text": {
+        "max": 5000,
+        "unit": "chars"
+      },
+      "fields": {
+        "title": {
+          "max": 100,
+          "unit": "chars"
+        },
+        "tags": {
+          "max": 500,
+          "unit": "chars"
+        }
+      },
+      "media": {
+        "required": true,
+        "minItems": 1,
+        "maxItems": 1,
+        "types": [
+          "video"
+        ]
+      },
+      "notes": "text maps to snippet.description. Title and description may not contain < or >. Tags total 500 characters including a separator per tag, plus 2 for each tag that contains a space (it is quoted)."
+    },
+    "short": {
+      "text": {
+        "max": 5000,
+        "unit": "chars"
+      },
+      "fields": {
+        "title": {
+          "max": 100,
+          "unit": "chars"
+        },
+        "tags": {
+          "max": 500,
+          "unit": "chars"
+        }
+      },
+      "media": {
+        "required": true,
+        "minItems": 1,
+        "maxItems": 1,
+        "types": [
+          "video"
+        ]
+      },
+      "video": {
+        "maxSec": 180,
+        "aspect": {
+          "max": 1
+        }
+      },
+      "notes": "A square or vertical video up to 3 minutes is classified as a Short."
+    }
+  },
+  "sources": {
+    "surfaces.video": {
+      "url": "https://developers.google.com/youtube/v3/docs/videos",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "title: \"maximum length of 100 characters\"; description: \"maximum length of 5,000 characters\"; tags: \"maximum total length of 500 characters\". The page states characters, not bytes; leave margin for multi-byte text if uploads are rejected."
+    },
+    "surfaces.short": {
+      "url": "https://developers.google.com/youtube/v3/docs/videos",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    },
+    "surfaces.short.video": {
+      "url": "https://support.google.com/youtube/answer/15424877",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"YouTube Shorts up to three minutes in length\" with \"a square or vertical aspect ratio\"."
+    }
+  }
+}

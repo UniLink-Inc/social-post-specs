@@ -1,0 +1,68 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "network": "mastodon",
+  "name": "Mastodon",
+  "defaultSurface": "post",
+  "surfaces": {
+    "post": {
+      "overridesFrom": "instance",
+      "text": {
+        "max": 500,
+        "unit": "graphemes",
+        "urlWeight": 23,
+        "remoteMentionsCountLocalPart": true
+      },
+      "media": {
+        "required": false,
+        "maxItems": 4,
+        "mixed": false,
+        "types": [
+          "image",
+          "video"
+        ],
+        "maxPerType": {
+          "video": 1
+        }
+      },
+      "image": {
+        "maxBytes": 16777216
+      },
+      "video": {
+        "maxBytes": 103809024
+      },
+      "notes": "Every instance sets its own limits. These are the documented example values; pass the instance GET /api/v2/instance response as options.instance to validate against the real ones. Only http(s) URLs are shortened to urlWeight; @user@domain counts as @user. A content warning (spoiler_text) counts toward the same limit. A video or audio file must be the only attachment."
+    }
+  },
+  "sources": {
+    "surfaces.post": {
+      "url": "https://docs.joinmastodon.org/entities/Instance/",
+      "lastVerified": "2026-12-05",
+      "confidence": "medium",
+      "note": "Example values of configuration.statuses.max_characters (500), max_media_attachments (4), characters_reserved_per_url (23), configuration.media_attachments.image_size_limit and video_size_limit. Real values vary per instance."
+    },
+    "surfaces.post.text.unit": {
+      "url": "https://github.com/mastodon/mastodon/blob/main/app/validators/status_length_validator.rb",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "countable_length = str.each_grapheme_cluster.size. The API docs themselves do not define a character."
+    },
+    "surfaces.post.text.remoteMentionsCountLocalPart": {
+      "url": "https://github.com/mastodon/mastodon/blob/main/app/validators/status_length_validator.rb",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "Mentions are rewritten to @local-part before counting; URLs (with protocol only) to 23 x characters."
+    },
+    "surfaces.post.media.mixed": {
+      "url": "https://github.com/mastodon/mastodon/blob/main/app/services/post_status_service.rb",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "Raises images_and_video (\"Cannot attach a video to a post that already contains images\") when more than one file is attached and one is audio or video."
+    },
+    "surfaces.post.media.maxPerType": {
+      "url": "https://github.com/mastodon/mastodon/blob/main/app/services/post_status_service.rb",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "Raises images_and_video (\"Cannot attach a video to a post that already contains images\") when more than one file is attached and one is audio or video."
+    }
+  }
+}

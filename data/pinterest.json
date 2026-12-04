@@ -1,0 +1,74 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "network": "pinterest",
+  "name": "Pinterest",
+  "defaultSurface": "pin",
+  "surfaces": {
+    "pin": {
+      "text": {
+        "max": 800,
+        "unit": "chars"
+      },
+      "fields": {
+        "title": {
+          "max": 100,
+          "unit": "chars"
+        },
+        "altText": {
+          "max": 500,
+          "unit": "chars"
+        },
+        "link": {
+          "max": 2048,
+          "unit": "chars"
+        }
+      },
+      "media": {
+        "required": true,
+        "minItems": 1,
+        "maxItems": 1,
+        "types": [
+          "image",
+          "video"
+        ]
+      },
+      "notes": "text maps to the Pin description."
+    },
+    "carousel": {
+      "text": {
+        "max": 800,
+        "unit": "chars"
+      },
+      "fields": {
+        "title": {
+          "max": 100,
+          "unit": "chars"
+        },
+        "altText": {
+          "max": 500,
+          "unit": "chars"
+        },
+        "link": {
+          "max": 2048,
+          "unit": "chars"
+        }
+      },
+      "media": {
+        "required": true,
+        "minItems": 2,
+        "maxItems": 5,
+        "types": [
+          "image"
+        ]
+      }
+    }
+  },
+  "sources": {
+    "surfaces": {
+      "url": "https://github.com/pinterest/api-description/blob/main/v5/openapi.json",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "Official OpenAPI description, schema PinCreate: title maxLength 100, description maxLength 800, alt_text maxLength 500, link maxLength 2048; multiple_image_urls / multiple_image_base64 items minItems 2, maxItems 5."
+    }
+  }
+}

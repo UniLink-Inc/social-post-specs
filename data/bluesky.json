@@ -1,0 +1,76 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "network": "bluesky",
+  "name": "Bluesky",
+  "defaultSurface": "post",
+  "surfaces": {
+    "post": {
+      "text": {
+        "max": 300,
+        "unit": "graphemes",
+        "maxBytes": 3000
+      },
+      "media": {
+        "required": false,
+        "maxItems": 4,
+        "mixed": false,
+        "types": [
+          "image",
+          "video"
+        ],
+        "maxPerType": {
+          "image": 4,
+          "video": 1
+        }
+      },
+      "image": {
+        "maxBytes": 2000000
+      },
+      "video": {
+        "formats": [
+          "mp4"
+        ],
+        "maxSec": 600,
+        "maxBytes": 300000000
+      },
+      "notes": "Both limits apply: 300 grapheme clusters and 3000 UTF-8 bytes. Links count in full (there is no URL shortening). Media are an embed: either up to 4 images or 1 video."
+    }
+  },
+  "sources": {
+    "surfaces.post.text": {
+      "url": "https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/feed/post.json",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "app.bsky.feed.post text: maxLength 3000 (bytes), maxGraphemes 300."
+    },
+    "surfaces.post.media": {
+      "url": "https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/embed/images.json",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "app.bsky.embed.images: images maxLength 4. A post has one embed, so images and a video cannot be combined."
+    },
+    "surfaces.post.image.maxBytes": {
+      "url": "https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/embed/images.json",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "image blob maxSize 2000000."
+    },
+    "surfaces.post.video.formats": {
+      "url": "https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/embed/video.json",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    },
+    "surfaces.post.video.maxBytes": {
+      "url": "https://github.com/bluesky-social/bsky/blob/main/lexicons/app/bsky/embed/video.json",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "video blob maxSize 300000000 (raised from 100 MB in June 2026)."
+    },
+    "surfaces.post.video.maxSec": {
+      "url": "https://bsky.app/profile/bsky.app/post/3mtwf7gxkwc2r",
+      "lastVerified": "2026-12-05",
+      "confidence": "medium",
+      "note": "Official @bsky.app announcement (August 2026): videos up to 10 minutes. Not in the lexicon."
+    }
+  }
+}

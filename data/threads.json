@@ -1,0 +1,150 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "network": "threads",
+  "name": "Threads",
+  "defaultSurface": "post",
+  "surfaces": {
+    "post": {
+      "text": {
+        "max": 500,
+        "unit": "chars",
+        "emoji": "utf8-bytes"
+      },
+      "links": {
+        "max": 5
+      },
+      "media": {
+        "required": false,
+        "maxItems": 1,
+        "types": [
+          "image",
+          "video"
+        ]
+      },
+      "image": {
+        "formats": [
+          "jpg",
+          "jpeg",
+          "png"
+        ],
+        "maxBytes": 8388608,
+        "aspect": {
+          "max": 10
+        }
+      },
+      "video": {
+        "formats": [
+          "mov",
+          "mp4"
+        ],
+        "maxSec": 300,
+        "maxBytes": 1073741824,
+        "aspect": {
+          "min": 0.01,
+          "max": 10
+        }
+      },
+      "notes": "Emoji count as their UTF-8 byte length (a single emoji is usually 4). Posts with more than 5 links fail with THREADS_API__LINK_LIMIT_EXCEEDED."
+    },
+    "carousel": {
+      "text": {
+        "max": 500,
+        "unit": "chars",
+        "emoji": "utf8-bytes"
+      },
+      "links": {
+        "max": 5
+      },
+      "media": {
+        "required": true,
+        "minItems": 2,
+        "maxItems": 20,
+        "mixed": true,
+        "types": [
+          "image",
+          "video"
+        ]
+      },
+      "image": {
+        "formats": [
+          "jpg",
+          "jpeg",
+          "png"
+        ],
+        "maxBytes": 8388608,
+        "aspect": {
+          "max": 10
+        }
+      },
+      "video": {
+        "formats": [
+          "mov",
+          "mp4"
+        ],
+        "maxSec": 300,
+        "maxBytes": 1073741824,
+        "aspect": {
+          "min": 0.01,
+          "max": 10
+        }
+      }
+    }
+  },
+  "sources": {
+    "surfaces.post.text": {
+      "url": "https://developers.facebook.com/docs/threads/posts",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"Text posts are limited to 500 characters.\" \"Emojis are counted as the number of UTF-8 bytes.\""
+    },
+    "surfaces.carousel.text": {
+      "url": "https://developers.facebook.com/docs/threads/posts",
+      "lastVerified": "2026-12-05",
+      "confidence": "medium",
+      "note": "The 500-character figure is stated for text posts; the media and carousel text parameters refer to \"the post character limit\" without restating it."
+    },
+    "surfaces.post.links": {
+      "url": "https://developers.facebook.com/docs/threads/posts",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"The number of links is restricted to 5 or fewer.\" (since 2025-12-22)"
+    },
+    "surfaces.carousel.links": {
+      "url": "https://developers.facebook.com/docs/threads/posts",
+      "lastVerified": "2026-12-05",
+      "confidence": "medium",
+      "note": "The page states the link cap for Threads posts generally; the link-attachment feature itself is text-only."
+    },
+    "surfaces.post.media": {
+      "url": "https://developers.facebook.com/docs/threads/posts",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    },
+    "surfaces.carousel.media": {
+      "url": "https://developers.facebook.com/docs/threads/posts",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"Carousels must have at least 2 and no more than 20 total images, videos, or a mix of the two.\""
+    },
+    "surfaces.post.image": {
+      "url": "https://developers.facebook.com/docs/threads/posts",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    },
+    "surfaces.carousel.image": {
+      "url": "https://developers.facebook.com/docs/threads/posts",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    },
+    "surfaces.post.video": {
+      "url": "https://developers.facebook.com/docs/threads/posts",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    },
+    "surfaces.carousel.video": {
+      "url": "https://developers.facebook.com/docs/threads/posts",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    }
+  }
+}

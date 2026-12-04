@@ -1,0 +1,100 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "network": "x",
+  "name": "X (Twitter)",
+  "defaultSurface": "post",
+  "surfaces": {
+    "post": {
+      "text": {
+        "max": 280,
+        "unit": "weighted",
+        "urlWeight": 23
+      },
+      "media": {
+        "required": false,
+        "maxItems": 4,
+        "mixed": false,
+        "types": [
+          "image",
+          "video"
+        ],
+        "maxPerType": {
+          "image": 4,
+          "gif": 1,
+          "video": 1
+        }
+      },
+      "image": {
+        "formats": [
+          "jpg",
+          "jpeg",
+          "png",
+          "gif",
+          "webp"
+        ],
+        "maxBytes": 5242880,
+        "maxBytesByFormat": {
+          "gif": 15728640
+        }
+      },
+      "video": {
+        "minSec": 0.5,
+        "maxSec": 1200,
+        "maxBytes": 8589934592,
+        "aspect": {
+          "min": 0.3333,
+          "max": 3
+        }
+      },
+      "tiers": {
+        "premium": {
+          "text": {
+            "max": 25000
+          },
+          "video": {
+            "maxSec": 7500,
+            "maxBytes": 17179869184
+          }
+        }
+      },
+      "notes": "Weighted count per twitter-text v3: code points in 0-4351, 8192-8205, 8208-8223 and 8242-8247 weigh 1, everything else 2; an emoji sequence weighs 2; every URL weighs 23. Text is NFC-normalized first. MB/GB are read as 2^20/2^30 bytes."
+    }
+  },
+  "sources": {
+    "surfaces.post.text": {
+      "url": "https://docs.x.com/fundamentals/counting-characters",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "Weights and URL length match twitter-text config/v3.json (https://github.com/twitter/twitter-text/blob/master/config/v3.json)."
+    },
+    "surfaces.post.media": {
+      "url": "https://docs.x.com/x-api/media/quickstart/best-practices",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"You may attach up to 4 photos, 1 animated GIF or 1 video in a Post.\""
+    },
+    "surfaces.post.image": {
+      "url": "https://docs.x.com/x-api/media/quickstart/best-practices",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    },
+    "surfaces.post.video": {
+      "url": "https://docs.x.com/x-api/media/quickstart/best-practices",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "Default tier tweet_video: 0.5 s to 20 min, 8 GB; aspect ratio between 1:3 and 3:1."
+    },
+    "surfaces.post.tiers.premium.text.max": {
+      "url": "https://help.x.com/en/using-x/x-premium-how-to",
+      "lastVerified": "2026-12-05",
+      "confidence": "low",
+      "note": "Help Center says longer posts go up to 25,000 characters; the developer docs do not state the number or how it is counted, and one older help page still says 4,000."
+    },
+    "surfaces.post.tiers.premium.video": {
+      "url": "https://docs.x.com/x-api/media/quickstart/best-practices",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "Premium / verified tweet_video: 0.5 s to 125 min, 16 GB."
+    }
+  }
+}

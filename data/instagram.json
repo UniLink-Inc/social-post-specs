@@ -1,0 +1,170 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "network": "instagram",
+  "name": "Instagram",
+  "defaultSurface": "feed",
+  "surfaces": {
+    "feed": {
+      "text": {
+        "max": 2200,
+        "unit": "chars"
+      },
+      "fields": {
+        "altText": {
+          "max": 1000,
+          "unit": "chars"
+        }
+      },
+      "hashtags": {
+        "max": 30
+      },
+      "mentions": {
+        "max": 20
+      },
+      "media": {
+        "required": true,
+        "minItems": 1,
+        "maxItems": 1,
+        "types": [
+          "image"
+        ]
+      },
+      "image": {
+        "formats": [
+          "jpg",
+          "jpeg"
+        ],
+        "maxBytes": 8388608,
+        "aspect": {
+          "min": 0.8,
+          "max": 1.91
+        }
+      },
+      "notes": "Single-image feed post. A single video is published as a reel."
+    },
+    "carousel": {
+      "text": {
+        "max": 2200,
+        "unit": "chars"
+      },
+      "fields": {
+        "altText": {
+          "max": 1000,
+          "unit": "chars"
+        }
+      },
+      "hashtags": {
+        "max": 30
+      },
+      "mentions": {
+        "max": 20
+      },
+      "media": {
+        "required": true,
+        "minItems": 2,
+        "maxItems": 20,
+        "mixed": true,
+        "types": [
+          "image",
+          "video"
+        ]
+      },
+      "image": {
+        "formats": [
+          "jpg",
+          "jpeg"
+        ],
+        "maxBytes": 8388608,
+        "aspect": {
+          "min": 0.8,
+          "max": 1.91
+        }
+      }
+    },
+    "reel": {
+      "text": {
+        "max": 2200,
+        "unit": "chars"
+      },
+      "hashtags": {
+        "max": 30
+      },
+      "mentions": {
+        "max": 20
+      },
+      "media": {
+        "required": true,
+        "minItems": 1,
+        "maxItems": 1,
+        "types": [
+          "video"
+        ]
+      },
+      "video": {
+        "formats": [
+          "mov",
+          "mp4"
+        ],
+        "minSec": 3,
+        "maxSec": 900,
+        "maxBytes": 314572800,
+        "aspect": {
+          "min": 0.01,
+          "max": 10
+        }
+      }
+    },
+    "story": {
+      "media": {
+        "required": true,
+        "minItems": 1,
+        "maxItems": 1,
+        "types": [
+          "image",
+          "video"
+        ]
+      },
+      "image": {
+        "formats": [
+          "jpg",
+          "jpeg"
+        ],
+        "maxBytes": 8388608
+      },
+      "video": {
+        "formats": [
+          "mov",
+          "mp4"
+        ],
+        "minSec": 3,
+        "maxSec": 60,
+        "maxBytes": 104857600,
+        "aspect": {
+          "min": 0.1,
+          "max": 10
+        }
+      },
+      "notes": "Stories take no caption through the API."
+    }
+  },
+  "sources": {
+    "surfaces": {
+      "url": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "Caption: \"Maximum 2200 characters, 30 hashtags, and 20 @ tags.\" Alt text up to 1000 characters (images only). Images: JPEG, 8 MB, 4:5 to 1.91:1. Reels: MOV/MP4, 3 s to 15 min, 300 MB, 0.01:1 to 10:1. Stories video: 3 to 60 s, 100 MB, 0.1:1 to 10:1."
+    },
+    "surfaces.carousel.media.maxItems": {
+      "url": "https://developers.facebook.com/docs/instagram-platform/content-publishing",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"Carousels are limited to 20 images, videos, or a mix of the two.\""
+    },
+    "surfaces.carousel.media.minItems": {
+      "url": "https://developers.facebook.com/docs/instagram-platform/content-publishing",
+      "lastVerified": "2026-12-05",
+      "confidence": "low",
+      "note": "The page states no minimum; a one-item carousel is published as a regular post instead."
+    }
+  }
+}

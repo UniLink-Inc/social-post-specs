@@ -1,0 +1,74 @@
+{
+  "$schema": "../schema/spec.schema.json",
+  "network": "facebook",
+  "name": "Facebook Pages",
+  "defaultSurface": "post",
+  "surfaces": {
+    "post": {
+      "text": {
+        "max": 63206,
+        "unit": "chars"
+      },
+      "media": {
+        "required": false
+      },
+      "notes": "The Graph API reference documents no length limit for a Page post message."
+    },
+    "reel": {
+      "text": {
+        "max": 63206,
+        "unit": "chars"
+      },
+      "media": {
+        "required": true,
+        "minItems": 1,
+        "maxItems": 1,
+        "types": [
+          "video"
+        ]
+      },
+      "video": {
+        "formats": [
+          "mp4"
+        ],
+        "minSec": 3,
+        "maxSec": 90,
+        "aspect": {
+          "min": 0.5625,
+          "max": 0.5625
+        }
+      },
+      "notes": "9:16 is required; 1080x1920 recommended, 540x960 minimum. A reel shared as a Page story cannot exceed 60 seconds."
+    }
+  },
+  "sources": {
+    "surfaces.post.text": {
+      "url": "https://developers.facebook.com/docs/graph-api/reference/page/feed/",
+      "lastVerified": "2026-12-05",
+      "confidence": "low",
+      "note": "63206 is the long-standing figure from the Facebook composer; Meta's developer docs do not state a limit."
+    },
+    "surfaces.reel.text": {
+      "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing",
+      "lastVerified": "2026-12-05",
+      "confidence": "low",
+      "note": "No description limit is documented for reels; the post figure is reused."
+    },
+    "surfaces.post.media": {
+      "url": "https://developers.facebook.com/docs/graph-api/reference/page/feed/",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    },
+    "surfaces.reel.media": {
+      "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing",
+      "lastVerified": "2026-12-05",
+      "confidence": "high"
+    },
+    "surfaces.reel.video": {
+      "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"3 to 90 seconds.\" Aspect ratio \"9 x 16\". File format \".mp4 (recommended)\". No maximum file size is given."
+    }
+  }
+}
