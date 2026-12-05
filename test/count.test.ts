@@ -122,3 +122,45 @@ describe('other units', () => {
     expect(() => count('a', 'instagram', { surface: 'story' })).toThrow(/has no text/);
   });
 });
+
+// Expected numbers come from twitter-text (parseTweet weightedLength / extractUrlsWithIndices);
+// twitter-text itself is not a dependency.
+describe('X URL boundaries match twitter-text', () => {
+  it.each([
+    ['詳細はこちらhttps://example.com/a日本語です', 45], // URL ends where CJK starts
+    ['https://example.com/a、次', 27],
+    ['https://example.com/a。', 25],
+    ['https://example.com/a」', 25],
+    ['https://example.com/a…', 25],
+    ['https://example.com/a🚀', 25],
+    ['https://example.com/a.', 24],
+    ['https://example.com,https://example.org', 47], // a path must start with "/"
+    ['これは日本語です。example.com中国語', 47], // bare domain glued to CJK
+    ['Hello http://xn--はじめよう.com/index.html', 42], // invalid punycode: not a URL
+    ['http://t.co/abcdefghijklmnopqrstuvwxyz012345678901234', 53], // t.co slug over 40
+  ])('%s = %i', (text, expected) => {
+    expect(count(text, 'x')).toBe(expected);
+  });
+
+  it('knows the full TLD list, including new gTLDs and IDN TLDs', () => {
+    expect(count('mybrand.company', 'x')).toBe(23);
+    expect(count('our.photography/work', 'x')).toBe(23);
+    expect(count('foo.jp', 'x')).toBe(23);
+    expect(count('example.de', 'x')).toBe(23);
+    expect(count('https://twitter.한국', 'x')).toBe(23);
+  });
+
+  it('accepts accented bare domains and Unicode domains with a protocol', () => {
+    expect(count('café.com', 'x')).toBe(23);
+    expect(count('münchen.de/info', 'x')).toBe(23);
+    expect(count('http://ああ.com', 'x')).toBe(23);
+  });
+});
+
+describe('count() options', () => {
+  it('applies a Mastodon instance only to surfaces that take one', () => {
+    const instance = { configuration: { statuses: { characters_reserved_per_url: 10 } } };
+    expect(count('https://example.com/long/path', 'mastodon', { instance })).toBe(10);
+    expect(() => count('https://example.com', 'x', { instance })).toThrow(/does not apply/);
+  });
+});

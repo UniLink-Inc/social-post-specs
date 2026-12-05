@@ -1,4 +1,5 @@
 import type { TextLimit, TextUnit } from './types';
+import { findUrls } from './urls';
 
 // Weight configuration from twitter-text config/v3.json (Apache-2.0, see NOTICE).
 // Weights are in "scale" units where 100 = 1 character.
@@ -15,54 +16,9 @@ const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 const EMOJI_PART = /\p{Extended_Pictographic}|\p{Regional_Indicator}|⃣/u;
 
-const GENERIC_TLDS =
-  'com net org edu gov mil int info biz name pro mobi app dev page blog shop store online site tech xyz club live news art design studio agency link cloud media world today website email space ink social games music video photo life one top vip fun';
-const COUNTRY_TLDS =
-  'ac ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bm bn bo br bs bt bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg er es et eu fi fj fk fm fo fr ga gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sk sl sm sn so sr ss st su sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug uk us uy uz va vc ve vg vi vn vu wf ws ye yt za zm zw';
-const TLDS = new Set(`${GENERIC_TLDS} ${COUNTRY_TLDS}`.split(' '));
-
-const PROTOCOL_URL = /\bhttps?:\/\/[^\s<>"]+/giu;
-const BARE_DOMAIN = /(?<![\p{L}\p{N}_@./-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,24})(?::\d{1,5})?(?:\/[^\s<>"]*)?/giu;
-const TRAILING_PUNCT = /[.,!?;:'"\]}>]+$/u;
 const REMOTE_MENTION = /(?<![\p{L}\p{N}_])@([a-z0-9_]+(?:[a-z0-9_.-]*[a-z0-9_])?)@[a-z0-9-]+(?:\.[a-z0-9-]+)+/giu;
 
-export interface UrlMatch {
-  start: number;
-  end: number;
-  url: string;
-}
-
-function trimUrl(raw: string): string {
-  let url = raw.replace(TRAILING_PUNCT, '');
-  // Drop an unbalanced closing parenthesis: "(see https://a.com/x)".
-  while (url.endsWith(')') && (url.match(/\(/g)?.length ?? 0) < (url.match(/\)/g)?.length ?? 0)) {
-    url = url.slice(0, -1).replace(TRAILING_PUNCT, '');
-  }
-  return url;
-}
-
-/**
- * Finds URLs. With `bare`, also finds protocol-less domains on a known TLD (example.com, t.co/abc).
- * An approximation of twitter-text's extractor, written independently.
- */
-export function findUrls(text: string, bare = true): UrlMatch[] {
-  const found: UrlMatch[] = [];
-  for (const m of text.matchAll(PROTOCOL_URL)) {
-    const url = trimUrl(m[0]);
-    found.push({ start: m.index, end: m.index + url.length, url });
-  }
-  if (bare) {
-    for (const m of text.matchAll(BARE_DOMAIN)) {
-      const tld = (m[1] ?? '').toLowerCase();
-      if (!TLDS.has(tld)) continue;
-      const start = m.index;
-      if (found.some((f) => start >= f.start && start < f.end)) continue;
-      const url = trimUrl(m[0]);
-      found.push({ start, end: start + url.length, url });
-    }
-  }
-  return found.sort((a, b) => a.start - b.start);
-}
+export { findUrls, type UrlMatch } from './urls';
 
 export function graphemes(text: string): string[] {
   return Array.from(segmenter.segment(text), (s) => s.segment);

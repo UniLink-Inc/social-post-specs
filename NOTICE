@@ -1,12 +1,17 @@
 social-post-specs
 Copyright (c) 2026 UniLink
 
-This product includes configuration values derived from twitter-text
-(https://github.com/twitter/twitter-text), file config/v3.json:
-maxWeightedTweetLength, scale, defaultWeight, transformedURLLength and the
-weighted Unicode ranges. They appear in src/count.ts and data/x.json.
+This product includes material derived from twitter-text
+(https://github.com/twitter/twitter-text):
+
+- Weight configuration from config/v3.json: maxWeightedTweetLength, scale,
+  defaultWeight, transformedURLLength and the weighted Unicode ranges
+  (src/count.ts, data/x.json).
+- The list of top-level domains from conformance/tld_lib.yml (src/tlds.ts).
+- The URL grammar of its extractor: which characters may form a domain, a path
+  and a query, where a URL may start, and the domain-label checks
+  (src/urls.ts, re-expressed independently in this package's own code).
 
 twitter-text is Copyright 2011 Twitter, Inc. and licensed under the Apache
 License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). No
-twitter-text source code is included; the counting code in this package was
-written independently.
+twitter-text source file is included.
