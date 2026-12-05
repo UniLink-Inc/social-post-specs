@@ -79,6 +79,15 @@
           "min": 0.8,
           "max": 1.91
         }
+      },
+      "video": {
+        "formats": [
+          "mov",
+          "mp4"
+        ],
+        "minSec": 3,
+        "maxSec": 60,
+        "maxBytes": 104857600
       }
     },
     "reel": {
@@ -165,6 +174,12 @@
       "lastVerified": "2026-12-05",
       "confidence": "low",
       "note": "The page states no minimum; a one-item carousel is published as a regular post instead."
+    },
+    "surfaces.carousel.video": {
+      "url": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media",
+      "lastVerified": "2026-12-05",
+      "confidence": "low",
+      "note": "No official page gives a carousel video spec (the Content Publishing guide defers to the endpoint reference, which lists only Reel and Story video specs). These are the stricter of the two: both MOV/MP4 with a 3 s minimum; Stories 60 s and 100MB, Reels 15 min and 300MB."
     }
   }
 }

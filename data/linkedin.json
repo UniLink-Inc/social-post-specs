@@ -75,7 +75,7 @@
       "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/videos-api",
       "lastVerified": "2026-12-05",
       "confidence": "high",
-      "note": "\"Length: Three seconds to 30 minutes. File size: Between 75kb and 500MB. File format: MP4.\""
+      "note": "\"Length: Three seconds to 30 minutes. File size: Between 75kb and 500MB. File format: MP4.\" The same page also says, for initializeUploadRequest.fileSizeBytes, \"Maximum allowed Videos size is 5GB.\" This dataset keeps the stricter 500MB file-size spec; files between 500 MB and 5 GB may upload but are outside the stated spec."
     }
   }
 }

@@ -27,7 +27,7 @@
           "video"
         ]
       },
-      "notes": "text maps to snippet.description. Title and description may not contain < or >. Tags total 500 characters including a separator per tag, plus 2 for each tag that contains a space (it is quoted)."
+      "notes": "text maps to snippet.description. Title and description may not contain < or >. Tags total 500 characters, counting the commas between tags, plus 2 for each tag that contains a space (it is quoted)."
     },
     "short": {
       "text": {

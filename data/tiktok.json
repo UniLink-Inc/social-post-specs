@@ -10,6 +10,12 @@
         "max": 2200,
         "unit": "utf16"
       },
+      "fields": {
+        "title": {
+          "max": 2200,
+          "unit": "utf16"
+        }
+      },
       "media": {
         "required": true,
         "minItems": 1,
@@ -19,10 +25,15 @@
         ]
       },
       "video": {
+        "formats": [
+          "mp4",
+          "webm",
+          "mov"
+        ],
         "maxSec": 600,
         "maxBytes": 4294967296
       },
-      "notes": "The caption is post_info.title. The real maximum duration is per creator: read max_video_post_duration_sec from the Query Creator Info endpoint and pass it as options.creatorInfo."
+      "notes": "The caption is post_info.title, so text and title are checked against the same 2200 limit. All creators can post 3-minute videos and some 5 or 10 minutes; read max_video_post_duration_sec from Query Creator Info and pass it as options.creatorInfo."
     },
     "photo": {
       "text": {
@@ -51,7 +62,13 @@
       "url": "https://developers.tiktok.com/doc/content-posting-api-reference-direct-post",
       "lastVerified": "2026-12-05",
       "confidence": "high",
-      "note": "Caption 2200 UTF-16 runes; video up to 4 GB and 10 minutes, capped per creator by max_video_post_duration_sec. Recorded from the 2026-12-05 research pass; developers.tiktok.com could not be re-read from the build machine (geo-blocked / HTTP 503)."
+      "note": "post_info.title: \"The video caption.\" \"The maximum length is 2200 in UTF-16 runes.\""
+    },
+    "surfaces.video.video": {
+      "url": "https://developers.tiktok.com/doc/content-posting-api-media-transfer-guide",
+      "lastVerified": "2026-12-05",
+      "confidence": "high",
+      "note": "\"Maximum of 4GB\"; formats MP4, WebM, MOV; \"The longest video a developer can send via the initialize Upload Video endpoint is 10 minutes.\" \"All TikTok creators can post 3-minute videos, while some have access to post 5-minute or 10-minute videos.\""
     },
     "surfaces.photo": {
       "url": "https://developers.tiktok.com/doc/content-posting-api-reference-photo-post",
