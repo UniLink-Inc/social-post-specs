@@ -164,3 +164,20 @@ describe('count() options', () => {
     expect(() => count('https://example.com', 'x', { instance })).toThrow(/does not apply/);
   });
 });
+
+describe('performance', () => {
+  // Unspaced text with many dots used to backtrack quadratically in the domain pattern
+  // (16 s for this input before the subdomain repetition was bounded).
+  it('counts 25,000 characters of dotted CJK sentences in under a second', () => {
+    const text = '日本語の文.'.repeat(5000).slice(0, 25000);
+    const start = Date.now();
+    expect(count(text, 'x')).toBe(4166 * 11 + 8); // 5 CJK (2 each) + "." per sentence, then 4 CJK
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
+  it('counts 40,000 characters of "日." in under a second', () => {
+    const start = Date.now();
+    expect(count('日.'.repeat(20000), 'x')).toBe(60000);
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+});

@@ -24,7 +24,10 @@ const GTLD = `(?:(?:${alternation(GENERIC_TLDS)})${TLD_END})`;
 const CCTLD = `(?:(?:${alternation(COUNTRY_TLDS)})${TLD_END})`;
 const PUNYCODE = '(?:xn--[0-9a-z-]+)';
 const ANY_TLD = `(?:${GTLD}|${CCTLD}|${PUNYCODE})`;
-const DOMAIN = `(?:${SUBDOMAIN}*${DOMAIN_NAME}${ANY_TLD})`;
+// At most 8 subdomains (a host of up to 10 labels). twitter-text allows any number, but an
+// unbounded repetition backtracks quadratically on long unspaced text full of dots ("日本語の文."
+// repeated took 16 s at 25,000 characters). Hosts with more labels are not detected.
+const DOMAIN = `(?:${SUBDOMAIN}{0,8}${DOMAIN_NAME}${ANY_TLD})`;
 
 const PATH_CHAR = `[a-z${CYRILLIC}0-9!*';:=+,.$/%#\\[\\]\\-\\u2013_~&|@${LATIN_ACCENTS}]`;
 const BALANCED_PARENS = `\\((?:${PATH_CHAR}+|(?:${PATH_CHAR}*\\(${PATH_CHAR}+\\)${PATH_CHAR}*))\\)`;
