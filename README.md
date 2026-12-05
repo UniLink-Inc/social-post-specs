@@ -42,8 +42,13 @@ A failed check returns one error per broken limit:
 ```ts
 validate({ text: 'a'.repeat(281) }, 'x');
 // { ok: false, errors: [{ code: 'text_too_long', path: 'text', limit: 280, actual: 281,
-//   sourceUrl: 'https://docs.x.com/fundamentals/counting-characters', message: '281 weighted exceeds 280' }] }
+//   sourceUrl: 'https://docs.x.com/fundamentals/counting-characters', confidence: 'high',
+//   message: '281 weighted exceeds 280' }] }
 ```
+
+Each error carries the `confidence` of the source behind the limit it broke. `low` means the
+official docs do not state that limit (LinkedIn's 3,000 characters, Facebook's 63,206, Instagram
+carousel video), so you may treat those failures as warnings instead of blocking the post.
 
 ## API
 
@@ -52,7 +57,7 @@ validate({ text: 'a'.repeat(281) }, 'x');
 | `getSpec(network)` | The whole network spec: `surfaces` and `sources`. |
 | `getSpec(network, surface)` | One surface's limits (`text`, `fields`, `hashtags`, `mentions`, `links`, `media`, `image`, `video`, `tiers`). |
 | `count(text, network, { surface?, instance? })` | Length in the surface's text unit. |
-| `validate(post, network, { surface?, tier?, instance?, creatorInfo? })` | `{ ok, errors: [{ code, path, limit, actual, sourceUrl, message }] }` |
+| `validate(post, network, { surface?, tier?, instance?, creatorInfo? })` | `{ ok, errors: [{ code, path, limit, actual, sourceUrl, confidence, message }] }` |
 | `networks` | All network ids. |
 
 `post` is `{ text?, title?, description?, link?, tags?, media?: [{ type: 'image' | 'video', bytes?, width?, height?, durationSec?, format?, altText? }] }`.
@@ -109,11 +114,21 @@ unless the source gives an exact byte count.
 - URL detection re-implements twitter-text's URL grammar with its full TLD list, so bare domains
   (`example.com`, `café.com`, `README.md`) count as links on X exactly as X counts them, and a URL
   stops where twitter-text stops it (`https://example.com/a、次` is a 23-character URL plus 2 characters).
-  It passes all 1,701 URL, TLD and weighted-length cases in twitter-text's conformance suite.
+  It passes every URL, TLD and weighted-length case in twitter-text's conformance suite.
 - Emoji are detected per grapheme cluster with Unicode properties, so the result depends on the
   Unicode version of your JavaScript engine for very new emoji.
 - Networks change limits without notice. A weekly workflow opens an issue when any `lastVerified` date
   is older than 180 days (`npm run fresh` runs the same check locally).
+
+### Known differences from twitter-text
+
+- **Hosts with more than 10 labels** (`a.b.c.d.e.f.g.h.i.j.example.com`) are not detected as URLs.
+  The number of subdomains is capped at 8 so that long unspaced text full of dots is counted in
+  linear time; twitter-text has no cap.
+- **An emoji glued between a URL ending in `/` and another domain**: `a test.ai/😀test.ai` counts 34
+  here and 50 in twitter-text.
+- **A bare domain starting with an accented letter** (`über.com`) counts as a URL here, as
+  twitter-text's documented grammar says. twitter-text 3.1.0 itself misses it.
 
 ## Contributing a value
 
@@ -126,6 +141,10 @@ unless the source gives an exact byte count.
 3. Add a line to [CHANGELOG-platforms.md](CHANGELOG-platforms.md) when the network changed the limit.
 4. Run `npm run table` to refresh the table above, then `npm test`. The tests check the schema, that
    every value has a source and that every source points at a value.
+
+**Maintainers:** GitHub disables scheduled workflows in a public repository after 60 days without
+activity. If the weekly *Freshness* workflow shows as disabled under the Actions tab, re-enable it
+there (or run it once with *Run workflow*).
 
 ## License
 
