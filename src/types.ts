@@ -106,6 +106,13 @@ export interface Source {
   note?: string;
 }
 
+/** Read-only view of the dataset, as returned by getSpec(). */
+export type DeepReadonly<T> = T extends readonly (infer U)[]
+  ? ReadonlyArray<DeepReadonly<U>>
+  : T extends object
+    ? { readonly [K in keyof T]: DeepReadonly<T[K]> }
+    : T;
+
 export interface NetworkSpec {
   network: NetworkId;
   name: string;
@@ -123,6 +130,8 @@ export interface MediaItem {
   durationSec?: number;
   /** File extension or MIME type: 'jpg', 'png', 'gif', 'mp4', 'video/quicktime', ... */
   format?: string;
+  /** Alt text, checked against `fields.altText` where the network has one. */
+  altText?: string;
 }
 
 export interface Post {
@@ -132,6 +141,8 @@ export interface Post {
   /** Alias of `text` for networks that call the body a description; checked against the same limit. */
   description?: string;
   link?: string;
+  /** Tags (YouTube), checked against `fields.tags`: commas between tags count, a tag with a space counts 2 more. */
+  tags?: string[];
   media?: MediaItem[];
 }
 

@@ -20,6 +20,8 @@ const ASPECT_TOLERANCE = 0.01;
 
 const HASHTAG = /(?<![\p{L}\p{N}_&#])#[\p{L}\p{N}_]+/gu;
 const MENTION = /(?<![\p{L}\p{N}_@])@[\p{L}\p{N}_.]+/gu;
+const LINK = /^(?:https?:\/\/|www\.)/u;
+const LINK_PREFIX = /^(?:https?:\/\/)?(?:www\.)?/u;
 
 type Add = (code: ErrorCode, path: string, limitPath: string, limit: number | string, actual: number | string, message: string) => void;
 
@@ -140,6 +142,18 @@ function checkAspect(item: MediaItem, aspect: AspectRange | undefined, path: str
   }
 }
 
+/**
+ * Distinct links a reader sees as links: http(s):// or www. ones. Bare domains such as README.md
+ * or setup.py are left out; X counts those as URLs, but a link cap is about real links.
+ */
+function countLinks(text: string): number {
+  const links = findUrls(text, true)
+    .map((u) => u.url.toLowerCase())
+    .filter((u) => LINK.test(u))
+    .map((u) => u.replace(LINK_PREFIX, '').replace(/\/$/, ''));
+  return new Set(links).size;
+}
+
 function checkText(post: Post, limits: SurfaceSpec, add: Add): void {
   const text = limits.text;
   if (text) {
@@ -165,11 +179,29 @@ function checkText(post: Post, limits: SurfaceSpec, add: Add): void {
     if (n > field.max) add('field_too_long', key, `fields.${key}.max`, field.max, n, `${key}: ${n} ${field.unit} exceeds ${field.max}`);
   }
 
+  const tagsField = limits.fields?.tags;
+  if (post.tags && post.tags.length > 0 && tagsField) {
+    // YouTube: commas between tags count, and a tag with a space is quoted (2 more).
+    const n = post.tags.reduce((sum, tag) => sum + countText(tag, tagsField) + (tag.includes(' ') ? 2 : 0), post.tags.length - 1);
+    if (n > tagsField.max) add('field_too_long', 'tags', 'fields.tags.max', tagsField.max, n, `tags: ${n} ${tagsField.unit} exceeds ${tagsField.max}`);
+  }
+
+  const altField = limits.fields?.altText;
+  if (altField) {
+    post.media?.forEach((item, i) => {
+      if (item.altText === undefined) return;
+      const n = countText(item.altText, altField);
+      if (n > altField.max) {
+        add('field_too_long', `media[${i}].altText`, 'fields.altText.max', altField.max, n, `altText: ${n} ${altField.unit} exceeds ${altField.max}`);
+      }
+    });
+  }
+
   const body = [post.text, post.description].filter((v): v is string => v !== undefined).join('\n');
   const counts: Array<[ErrorCode, 'hashtags' | 'mentions' | 'links', () => number]> = [
     ['too_many_hashtags', 'hashtags', () => body.match(HASHTAG)?.length ?? 0],
     ['too_many_mentions', 'mentions', () => body.match(MENTION)?.length ?? 0],
-    ['too_many_links', 'links', () => findUrls(body, true).length],
+    ['too_many_links', 'links', () => countLinks(body)],
   ];
   for (const [code, key, measure] of counts) {
     const cap = limits[key]?.max;

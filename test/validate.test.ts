@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { getSpec, networks, validate } from '../src/index';
-import type { MediaItem, NetworkId, Post, SurfaceSpec } from '../src/index';
+import type { DeepReadonly, MediaItem, NetworkId, Post, SurfaceSpec as MutableSurfaceSpec } from '../src/index';
+
+type SurfaceSpec = DeepReadonly<MutableSurfaceSpec>;
 
 const codes = (post: Post, network: NetworkId, options = {}) => validate(post, network, options).errors.map((e) => e.code);
 
@@ -215,6 +217,56 @@ describe('network-specific rules', () => {
   it('Threads: more than 5 links fails', () => {
     const links = Array.from({ length: 6 }, (_, i) => `https://example.com/${i}`).join(' ');
     expect(codes({ text: links }, 'threads')).toEqual(['too_many_links']);
+  });
+
+  it('Threads: file names are not links, and a repeated link counts once', () => {
+    expect(codes({ text: 'see README.md setup.py main.rs deploy.sh app.py run.sh' }, 'threads')).toEqual([]);
+    const repeated = Array.from({ length: 6 }, () => 'https://example.com/a').join(' ');
+    expect(codes({ text: repeated }, 'threads')).toEqual([]);
+    const five = 'https://a.com https://b.com https://c.com https://d.com www.e.com';
+    expect(codes({ text: five }, 'threads')).toEqual([]);
+    expect(codes({ text: `${five} www.f.com` }, 'threads')).toEqual(['too_many_links']);
+  });
+
+  it('TikTok video: the caption may be passed as title (post_info.title)', () => {
+    const media: MediaItem[] = [{ type: 'video' }];
+    expect(codes({ title: 'a'.repeat(2200), media }, 'tiktok')).toEqual([]);
+    expect(validate({ title: 'a'.repeat(2201), media }, 'tiktok').errors).toMatchObject([
+      { code: 'field_too_long', path: 'title', limit: 2200, sourceUrl: 'https://developers.tiktok.com/doc/content-posting-api-reference-direct-post' },
+    ]);
+    const big = validate({ media: [{ type: 'video', bytes: 4294967297 }] }, 'tiktok').errors[0];
+    expect(big?.sourceUrl).toBe('https://developers.tiktok.com/doc/content-posting-api-media-transfer-guide');
+  });
+
+  it('Instagram carousel: videos are checked', () => {
+    const image: MediaItem = { type: 'image', format: 'jpg' };
+    const ok = validate({ media: [image, { type: 'video', format: 'mp4', durationSec: 60 }] }, 'instagram', { surface: 'carousel' });
+    expect(ok.errors).toEqual([]);
+    const bad = validate({ media: [image, { type: 'video', format: 'avi', durationSec: 61 }] }, 'instagram', { surface: 'carousel' });
+    expect(bad.errors.map((e) => e.code)).toEqual(['format_not_allowed', 'video_too_long']);
+  });
+
+  it('alt text is checked per media item', () => {
+    const media = (altText: string): MediaItem[] => [{ type: 'image', format: 'jpg', altText }];
+    expect(codes({ media: media('a'.repeat(1000)) }, 'instagram')).toEqual([]);
+    expect(validate({ media: media('a'.repeat(1001)) }, 'instagram').errors).toMatchObject([
+      { code: 'field_too_long', path: 'media[0].altText', limit: 1000, actual: 1001 },
+    ]);
+  });
+
+  it('YouTube tags: commas between tags count, a tag with a space counts 2 more', () => {
+    const media: MediaItem[] = [{ type: 'video' }];
+    const tags = Array.from({ length: 50 }, () => 'abcdefghi'); // 50 * 9 + 49 commas = 499
+    expect(codes({ tags, media }, 'youtube')).toEqual([]);
+    expect(validate({ tags: [...tags.slice(1), 'abcd fghi'], media }, 'youtube').errors).toMatchObject([
+      { code: 'field_too_long', path: 'tags', limit: 500, actual: 501 },
+    ]);
+  });
+
+  it('getSpec returns read-only data', () => {
+    const spec = getSpec('x', 'post');
+    // @ts-expect-error the dataset is read-only
+    expect(() => (spec.text!.max = 1)).toThrow();
   });
 
   it('Telegram: the caption limit applies when media is attached', () => {
