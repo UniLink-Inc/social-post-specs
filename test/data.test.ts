@@ -1,10 +1,10 @@
 import Ajv from 'ajv';
 import { describe, expect, it } from 'vitest';
 import schema from '../schema/spec.schema.json';
+import { STALE_AFTER_DAYS, staleSources } from '../scripts/fresh.mjs';
 import { END, renderTable, START } from '../scripts/table.mjs';
 import readme from '../README.md?raw';
 
-const STALE_AFTER_DAYS = 180;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const files = import.meta.glob<Record<string, unknown>>('../data/*.json', { eager: true, import: 'default' });
@@ -67,12 +67,29 @@ describe('data files', () => {
     expect(Object.keys(spec.surfaces)).toContain(spec.defaultSurface);
   });
 
-  it.each(entries)(`%s: no lastVerified is older than ${STALE_AFTER_DAYS} days`, (_file, data) => {
+  it.each(entries)('%s: every lastVerified is a real date, not in the future', (_file, data) => {
     const now = Date.now();
-    const stale = Object.entries((data as unknown as Spec).sources)
-      .map(([path, s]) => ({ path, days: Math.floor((now - Date.parse(`${s.lastVerified}T00:00:00Z`)) / DAY_MS) }))
-      .filter(({ days }) => days > STALE_AFTER_DAYS || days < -1 || Number.isNaN(days));
-    expect(stale, 'Re-check these values against their source and update lastVerified').toEqual([]);
+    const bad = Object.entries((data as unknown as Spec).sources)
+      .map(([path, s]) => ({ path, days: (now - Date.parse(`${s.lastVerified}T00:00:00Z`)) / DAY_MS }))
+      .filter(({ days }) => days < -1 || Number.isNaN(days));
+    expect(bad).toEqual([]);
+  });
+});
+
+// The 180-day check itself runs on a schedule (.github/workflows/freshness.yml), not here, so
+// a contributor's PR never fails because an unrelated value aged out. This tests the checker.
+describe('freshness checker', () => {
+  const spec = (lastVerified: string) => ({ network: 'x', sources: { 'surfaces.post': { url: 'https://a.example', lastVerified } } });
+
+  it(`flags a value older than ${STALE_AFTER_DAYS} days`, () => {
+    expect(staleSources([spec('2026-12-04')], Date.parse('2027-06-03T00:00:00Z'))).toEqual([
+      { network: 'x', path: 'surfaces.post', lastVerified: '2026-12-04', url: 'https://a.example' },
+    ]);
+  });
+
+  it(`passes a value exactly ${STALE_AFTER_DAYS} days old; an unreadable date is stale`, () => {
+    expect(staleSources([spec('2026-12-05')], Date.parse('2027-06-03T00:00:00Z'))).toEqual([]);
+    expect(staleSources([spec('soon')])).toHaveLength(1);
   });
 });
 

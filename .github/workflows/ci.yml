@@ -3,16 +3,13 @@ name: CI
 on:
   push:
   pull_request:
-  schedule:
-    # Weekly, so the 180-day freshness check fails even when nobody pushes.
-    - cron: '0 6 * * 1'
 
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: [18, 20, 22]
+        node: [20, 22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,7 +18,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      # Schema check over data/*.json, source coverage, README table sync and the
-      # 180-day lastVerified freshness check all run inside the test suite.
+      # Schema check over data/*.json, source coverage and README table sync run inside the
+      # test suite. The 180-day freshness check runs in freshness.yml instead.
       - run: npm test
       - run: npm run build
+      - run: npm pack --dry-run

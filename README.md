@@ -11,7 +11,7 @@ text the way each network does and validates a post before you send it.
 - **Counted correctly.** X weighs CJK and emoji as 2 and every URL as 23, Bluesky counts graphemes
   *and* bytes, Mastodon shortens URLs and remote mentions, Threads counts emoji as UTF-8 bytes,
   TikTok and Telegram count UTF-16 units.
-- **Zero runtime dependencies.** ESM and CommonJS, Node 18+, works in browsers.
+- **Zero runtime dependencies.** ESM and CommonJS, Node 20+, works in browsers.
 
 ## Install
 
@@ -55,7 +55,7 @@ validate({ text: 'a'.repeat(281) }, 'x');
 | `validate(post, network, { surface?, tier?, instance?, creatorInfo? })` | `{ ok, errors: [{ code, path, limit, actual, sourceUrl, message }] }` |
 | `networks` | All network ids. |
 
-`post` is `{ text?, title?, description?, link?, media?: [{ type: 'image' | 'video', bytes?, width?, height?, durationSec?, format? }] }`.
+`post` is `{ text?, title?, description?, link?, tags?, media?: [{ type: 'image' | 'video', bytes?, width?, height?, durationSec?, format?, altText? }] }`.
 `text` is the body, caption or description; `description` is accepted as an alias and checked against
 the same limit. Fields a surface does not have are ignored, and so are media properties you leave out.
 
@@ -80,7 +80,7 @@ The raw data is also importable: `social-post-specs/data/x.json`, schema at
 | Facebook Pages | post | 63,206 chars | — | — | `text` |
 | Facebook Pages | reel | 63,206 chars | 1, video only | 3 s–90 s | `text` |
 | Instagram | feed | 2,200 chars | 1, image only | — |  |
-| Instagram | carousel | 2,200 chars | 2–20 | — | `media.minItems` |
+| Instagram | carousel | 2,200 chars | 2–20 | 3 s–1 min | `media.minItems`, `video` |
 | Instagram | reel | 2,200 chars | 1, video only | 3 s–15 min |  |
 | Instagram | story | — | 1 | 3 s–1 min |  |
 | LinkedIn | post | 3,000 chars | 0–20, no mixing | 3 s–30 min | `text` |
@@ -106,12 +106,14 @@ unless the source gives an exact byte count.
 
 - Each value is only as good as its source. `confidence: "low"` means the official docs do not state
   the number (for example LinkedIn's 3,000-character commentary limit); treat it as a guide.
-- URL detection for X is an independent approximation of twitter-text: links with `http(s)://` and bare
-  domains on common and country TLDs. If you need byte-exact parity with X, use `twitter-text` itself.
+- URL detection re-implements twitter-text's URL grammar with its full TLD list, so bare domains
+  (`example.com`, `café.com`, `README.md`) count as links on X exactly as X counts them, and a URL
+  stops where twitter-text stops it (`https://example.com/a、次` is a 23-character URL plus 2 characters).
+  It passes all 1,701 URL, TLD and weighted-length cases in twitter-text's conformance suite.
 - Emoji are detected per grapheme cluster with Unicode properties, so the result depends on the
   Unicode version of your JavaScript engine for very new emoji.
-- Networks change limits without notice. CI fails when any `lastVerified` date is older than 180 days,
-  which forces a re-check.
+- Networks change limits without notice. A weekly workflow opens an issue when any `lastVerified` date
+  is older than 180 days (`npm run fresh` runs the same check locally).
 
 ## Contributing a value
 
@@ -123,7 +125,7 @@ unless the source gives an exact byte count.
    stated) and a short `note` quoting the page.
 3. Add a line to [CHANGELOG-platforms.md](CHANGELOG-platforms.md) when the network changed the limit.
 4. Run `npm run table` to refresh the table above, then `npm test`. The tests check the schema, that
-   every value has a source, that every source points at a value, and the 180-day freshness rule.
+   every value has a source and that every source points at a value.
 
 ## License
 

@@ -4,6 +4,14 @@
   "description": "Per-network social post limits as a sourced JSON dataset, with correct character counting and a validator. Zero runtime dependencies.",
   "license": "MIT",
   "author": "UniLink",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UniLink-Inc/social-post-specs.git"
+  },
+  "homepage": "https://github.com/UniLink-Inc/social-post-specs#readme",
+  "bugs": {
+    "url": "https://github.com/UniLink-Inc/social-post-specs/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -20,7 +28,8 @@
       }
     },
     "./data/*.json": "./data/*.json",
-    "./schema/spec.schema.json": "./schema/spec.schema.json"
+    "./schema/spec.schema.json": "./schema/spec.schema.json",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -31,13 +40,14 @@
   ],
   "sideEffects": false,
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "table": "node scripts/table.mjs --write"
+    "table": "node scripts/table.mjs --write",
+    "fresh": "node scripts/fresh.mjs"
   },
   "keywords": [
     "social-media",

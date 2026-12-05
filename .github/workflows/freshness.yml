@@ -1,0 +1,40 @@
+name: Freshness
+
+# Weekly: opens an issue listing every value whose lastVerified is older than 180 days.
+# Kept out of CI so a contributor's PR never fails because an unrelated value aged out.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check lastVerified dates
+        id: check
+        run: |
+          set +e
+          node scripts/fresh.mjs > stale.md
+          echo "stale=$?" >> "$GITHUB_OUTPUT"
+          cat stale.md
+      - name: Open or update the issue
+        if: steps.check.outputs.stale != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Values due for re-verification"
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file stale.md
+          else
+            gh issue create --title "$title" --body-file stale.md
+          fi
