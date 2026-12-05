@@ -226,6 +226,19 @@ describe('network-specific rules', () => {
     const five = 'https://a.com https://b.com https://c.com https://d.com www.e.com';
     expect(codes({ text: five }, 'threads')).toEqual([]);
     expect(codes({ text: `${five} www.f.com` }, 'threads')).toEqual(['too_many_links']);
+    // Scheme and host are case-insensitive, the path is not.
+    expect(codes({ text: `${five} HTTPS://WWW.A.COM` }, 'threads')).toEqual([]);
+    const paths = ['A', 'a', 'B', 'b', 'C', 'c'].map((p) => `https://example.com/${p}`).join(' ');
+    expect(codes({ text: paths }, 'threads')).toEqual(['too_many_links']);
+  });
+
+  it('each error carries the confidence of its source', () => {
+    expect(validate({ text: 'a'.repeat(3001) }, 'linkedin').errors).toMatchObject([{ code: 'text_too_long', confidence: 'low' }]);
+    expect(validate({ text: 'a'.repeat(281) }, 'x').errors).toMatchObject([{ confidence: 'high' }]);
+    const carousel = validate({ media: [{ type: 'image' }, { type: 'video', durationSec: 61 }] }, 'instagram', { surface: 'carousel' });
+    expect(carousel.errors).toMatchObject([{ code: 'video_too_long', confidence: 'low' }]);
+    const instance = { configuration: { statuses: { max_characters: 10 } } };
+    expect(validate({ text: 'a'.repeat(11) }, 'mastodon', { instance }).errors).toMatchObject([{ confidence: 'high' }]);
   });
 
   it('TikTok video: the caption may be passed as title (post_info.title)', () => {
@@ -254,9 +267,9 @@ describe('network-specific rules', () => {
     ]);
   });
 
-  it('YouTube tags: commas between tags count, a tag with a space counts 2 more', () => {
+  it('YouTube tags: each separating space counts, a tag with a space counts 2 more', () => {
     const media: MediaItem[] = [{ type: 'video' }];
-    const tags = Array.from({ length: 50 }, () => 'abcdefghi'); // 50 * 9 + 49 commas = 499
+    const tags = Array.from({ length: 50 }, () => 'abcdefghi'); // 50 * 9 + 49 separators = 499
     expect(codes({ tags, media }, 'youtube')).toEqual([]);
     expect(validate({ tags: [...tags.slice(1), 'abcd fghi'], media }, 'youtube').errors).toMatchObject([
       { code: 'field_too_long', path: 'tags', limit: 500, actual: 501 },
@@ -288,7 +301,7 @@ describe('network-specific rules', () => {
     expect(res.errors).toMatchObject([{ code: 'text_too_long', path: 'description', limit: 5000 }]);
   });
 
-  it('error objects carry code, path, limit, actual, sourceUrl', () => {
+  it('error objects carry code, path, limit, actual, sourceUrl, confidence', () => {
     const [err] = validate({ text: 'a'.repeat(281) }, 'x').errors;
     expect(err).toEqual({
       code: 'text_too_long',
@@ -296,6 +309,7 @@ describe('network-specific rules', () => {
       limit: 280,
       actual: 281,
       sourceUrl: 'https://docs.x.com/fundamentals/counting-characters',
+      confidence: 'high',
       message: expect.any(String),
     });
   });

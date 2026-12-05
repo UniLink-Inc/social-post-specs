@@ -7,6 +7,7 @@ import type {
   NetworkId,
   NetworkSpec,
   Post,
+  Source,
   SurfaceSpec,
   TierOverride,
   ValidateOptions,
@@ -20,8 +21,8 @@ const ASPECT_TOLERANCE = 0.01;
 
 const HASHTAG = /(?<![\p{L}\p{N}_&#])#[\p{L}\p{N}_]+/gu;
 const MENTION = /(?<![\p{L}\p{N}_@])@[\p{L}\p{N}_.]+/gu;
-const LINK = /^(?:https?:\/\/|www\.)/u;
-const LINK_PREFIX = /^(?:https?:\/\/)?(?:www\.)?/u;
+const LINK = /^(?:https?:\/\/|www\.)/iu;
+const LINK_HOST = /^(?:https?:\/\/)?(?:www\.)?([^/?#]*)/iu;
 
 type Add = (code: ErrorCode, path: string, limitPath: string, limit: number | string, actual: number | string, message: string) => void;
 
@@ -39,13 +40,15 @@ export function surfaceName(spec: NetworkSpec, surface?: string): string {
   return name;
 }
 
-/** URL of the most specific source whose key is the path or one of its ancestors. */
-function sourceUrl(spec: NetworkSpec, path: string): string {
+type SourceRef = Pick<Source, 'url' | 'confidence'>;
+
+/** The most specific source whose key is the path or one of its ancestors. */
+function sourceOf(spec: NetworkSpec, path: string): SourceRef {
   for (let p = path; p; p = p.includes('.') ? p.slice(0, p.lastIndexOf('.')) : '') {
     const s = spec.sources[p];
-    if (s) return s.url;
+    if (s) return s;
   }
-  return Object.values(spec.sources)[0]?.url ?? '';
+  return Object.values(spec.sources)[0] ?? { url: '', confidence: 'low' };
 }
 
 function hasPath(obj: unknown, path: string): boolean {
@@ -59,8 +62,8 @@ function hasPath(obj: unknown, path: string): boolean {
 
 interface Resolved {
   limits: SurfaceSpec;
-  /** Source URL for a limit path such as "text.max". */
-  url: (limitPath: string) => string;
+  /** Source of a limit path such as "text.max". */
+  source: (limitPath: string) => SourceRef;
 }
 
 function resolve(spec: NetworkSpec, options: ValidateOptions): Resolved {
@@ -87,11 +90,12 @@ function resolve(spec: NetworkSpec, options: ValidateOptions): Resolved {
     if (tier.video) limits.video = { ...limits.video, ...tier.video };
   }
 
-  const runtime = new Map<string, string>();
+  // A value read from the server or the account at runtime is authoritative for that account.
+  const runtime = new Map<string, SourceRef>();
   const override = (path: string, value: number | undefined, docs: string, apply: (v: number) => void) => {
     if (value === undefined) return;
     apply(value);
-    runtime.set(path, docs);
+    runtime.set(path, { url: docs, confidence: 'high' });
   };
 
   if (options.instance) {
@@ -114,13 +118,13 @@ function resolve(spec: NetworkSpec, options: ValidateOptions): Resolved {
     override('video.maxSec', options.creatorInfo.max_video_post_duration_sec, TIKTOK_CREATOR_INFO_DOCS, (v) => (limits.video!.maxSec = v));
   }
 
-  const url = (limitPath: string): string => {
+  const source = (limitPath: string): SourceRef => {
     const fromRuntime = runtime.get(limitPath);
     if (fromRuntime) return fromRuntime;
-    if (tier && hasPath(tier, limitPath)) return sourceUrl(spec, `${base}.tiers.${options.tier}.${limitPath}`);
-    return sourceUrl(spec, `${base}.${limitPath}`);
+    if (tier && hasPath(tier, limitPath)) return sourceOf(spec, `${base}.tiers.${options.tier}.${limitPath}`);
+    return sourceOf(spec, `${base}.${limitPath}`);
   };
-  return { limits, url };
+  return { limits, source };
 }
 
 function normalizeFormat(format: string): string {
@@ -148,9 +152,10 @@ function checkAspect(item: MediaItem, aspect: AspectRange | undefined, path: str
  */
 function countLinks(text: string): number {
   const links = findUrls(text, true)
-    .map((u) => u.url.toLowerCase())
+    .map((u) => u.url)
     .filter((u) => LINK.test(u))
-    .map((u) => u.replace(LINK_PREFIX, '').replace(/\/$/, ''));
+    // Scheme and host are case-insensitive, the path is not: a.com/X and a.com/x are two links.
+    .map((u) => u.replace(LINK_HOST, (_m, host: string) => host.toLowerCase()).replace(/\/$/, ''));
   return new Set(links).size;
 }
 
@@ -181,7 +186,7 @@ function checkText(post: Post, limits: SurfaceSpec, add: Add): void {
 
   const tagsField = limits.fields?.tags;
   if (post.tags && post.tags.length > 0 && tagsField) {
-    // YouTube: commas between tags count, and a tag with a space is quoted (2 more).
+    // YouTube: each single space separating tags counts, and a tag with a space is quoted (2 more).
     const n = post.tags.reduce((sum, tag) => sum + countText(tag, tagsField) + (tag.includes(' ') ? 2 : 0), post.tags.length - 1);
     if (n > tagsField.max) add('field_too_long', 'tags', 'fields.tags.max', tagsField.max, n, `tags: ${n} ${tagsField.unit} exceeds ${tagsField.max}`);
   }
@@ -269,10 +274,12 @@ function checkMedia(media: MediaItem[], limits: SurfaceSpec, add: Add): void {
 
 export function validatePost(post: Post, network: NetworkId, options: ValidateOptions = {}): ValidationResult {
   const spec = networkSpec(network);
-  const { limits, url } = resolve(spec, options);
+  const { limits, source } = resolve(spec, options);
   const errors: ValidationError[] = [];
-  const add: Add = (code, path, limitPath, limit, actual, message) =>
-    errors.push({ code, path, limit, actual, sourceUrl: url(limitPath), message });
+  const add: Add = (code, path, limitPath, limit, actual, message) => {
+    const { url, confidence } = source(limitPath);
+    errors.push({ code, path, limit, actual, sourceUrl: url, confidence, message });
+  };
 
   checkText(post, limits, add);
   checkMedia(post.media ?? [], limits, add);

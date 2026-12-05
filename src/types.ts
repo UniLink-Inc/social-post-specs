@@ -141,7 +141,7 @@ export interface Post {
   /** Alias of `text` for networks that call the body a description; checked against the same limit. */
   description?: string;
   link?: string;
-  /** Tags (YouTube), checked against `fields.tags`: commas between tags count, a tag with a space counts 2 more. */
+  /** Tags (YouTube), checked against `fields.tags`: each single space separating tags counts, a tag with a space counts 2 more (it is quoted). */
   tags?: string[];
   media?: MediaItem[];
 }
@@ -201,6 +201,11 @@ export interface ValidationError {
   actual: number | string;
   /** Official page the limit comes from. */
   sourceUrl: string;
+  /**
+   * Confidence of that source. 'low' means the official docs do not state the limit, so callers
+   * may treat such a failure as a warning instead of blocking the post.
+   */
+  confidence: Source['confidence'];
   message: string;
 }
 
