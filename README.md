@@ -1,10 +1,14 @@
 # social-post-specs
 
 [![Maintained by UniLink Social Planner](https://img.shields.io/badge/maintained%20by-UniLink%20Social%20Planner-5b4bff)](https://unil.ink/?utm_source=github&utm_medium=oss&utm_campaign=social-post-specs)
+[![npm](https://img.shields.io/npm/v/social-post-specs)](https://www.npmjs.com/package/social-post-specs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Post limits for 12 social networks as a JSON dataset, plus a small TypeScript library that counts
 text the way each network does and validates a post before you send it.
+
+To publish the validated post to all those networks from code, an AI agent or n8n, see
+[unilink-social](https://github.com/UniLink-Inc/unilink-social).
 
 - **Sourced.** Every value carries the URL of the official page it comes from, the date it was last
   checked and a confidence level. Values the official docs do not state are marked `low`.
